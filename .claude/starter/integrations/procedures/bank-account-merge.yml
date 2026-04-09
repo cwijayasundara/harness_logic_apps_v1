@@ -1,0 +1,29 @@
+id: bank-account-merge
+target_db: snowflake
+staging_table: STAGING.STG_BANK_ACCOUNT
+destination_table: RAW.BANK_ACCOUNT
+merge_key:
+  - account_id
+columns:
+  - name: account_id
+    type: VARCHAR(50)
+    nullable: false
+  - name: bank_name
+    type: VARCHAR(255)
+    nullable: false
+  - name: account_status
+    type: VARCHAR(50)
+    nullable: false
+pre_hooks:
+  - "TRUNCATE TABLE IF EXISTS STAGING.STG_BANK_ACCOUNT"
+post_hooks:
+  - "INSERT INTO AUDIT.ETL_LOG (entity, operation, row_count, completed_at) SELECT 'bank-account', 'merge', COUNT(*), CURRENT_TIMESTAMP() FROM RAW.BANK_ACCOUNT"
+soft_delete:
+  enabled: true
+  column: _etl_is_deleted
+  value: "TRUE"
+grants:
+  - role: ETL_READER
+    privileges: SELECT
+  - role: ETL_WRITER
+    privileges: SELECT,INSERT,UPDATE

@@ -1,0 +1,14 @@
+id: salesforce
+auth:
+  type: oauth2
+  token_url: https://login.salesforce.com/services/oauth2/token
+  scopes:
+    - api
+extract:
+  pagination: nextRecordsUrl
+  page_size_param: batchSize
+resilience:
+  retry_policy: exponential-backoff
+  rate_limit_strategy: respect-429-and-retry-after
+samples:
+  payload: .claude/starter/shared/fixtures/salesforce-account.json

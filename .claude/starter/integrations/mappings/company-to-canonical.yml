@@ -1,0 +1,13 @@
+id: company-to-canonical
+canonical_model: .claude/starter/shared/canonical-models/company.json
+required_fields:
+  - company_id
+  - company_name
+  - last_modified_at
+field_mappings:
+  - source: Id
+    target: company_id
+  - source: Name
+    target: company_name
+  - source: SystemModstamp
+    target: last_modified_at

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BankAccount",
+  "type": "object",
+  "required": [
+    "account_id",
+    "bank_name",
+    "account_status"
+  ],
+  "properties": {
+    "account_id": {
+      "type": "string"
+    },
+    "bank_name": {
+      "type": "string"
+    },
+    "account_status": {
+      "type": "string"
+    }
+  }
+}

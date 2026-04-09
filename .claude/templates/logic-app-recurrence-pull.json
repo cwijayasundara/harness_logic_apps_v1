@@ -1,0 +1,89 @@
+{
+  "_template": {
+    "id": "logic-app-recurrence-pull",
+    "version": "1.0.0",
+    "description": "Logic App workflow for scheduled polling from a REST source with pagination, transform via Function App, and dead-letter routing.",
+    "parameters": {
+      "entity_id": { "required": true },
+      "interval": { "required": true, "default": "15m" },
+      "extract_function_url_setting": { "required": true },
+      "transform_function_url_setting": { "required": true },
+      "load_function_url_setting": { "required": true },
+      "dead_letter_queue_connection": { "required": true }
+    }
+  },
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2019-05-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "triggers": {
+      "Recurrence_{{entity_id}}": {
+        "type": "Recurrence",
+        "recurrence": {
+          "frequency": "Minute",
+          "interval": "{{interval_minutes}}"
+        }
+      }
+    },
+    "actions": {
+      "Extract_Records": {
+        "type": "Http",
+        "inputs": {
+          "method": "POST",
+          "uri": "@appsetting('{{extract_function_url_setting}}')",
+          "body": {
+            "entity": "{{entity_id}}",
+            "watermark": "@variables('lastWatermark')"
+          }
+        },
+        "runAfter": {}
+      },
+      "Check_Extract_Success": {
+        "type": "If",
+        "expression": {
+          "and": [
+            {
+              "equals": ["@outputs('Extract_Records')['statusCode']", 200]
+            }
+          ]
+        },
+        "runAfter": { "Extract_Records": ["Succeeded"] },
+        "actions": {
+          "Transform_Records": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@appsetting('{{transform_function_url_setting}}')",
+              "body": "@body('Extract_Records')"
+            }
+          },
+          "Load_Records": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@appsetting('{{load_function_url_setting}}')",
+              "body": "@body('Transform_Records')"
+            },
+            "runAfter": { "Transform_Records": ["Succeeded"] }
+          }
+        },
+        "else": {
+          "actions": {
+            "Route_To_Dead_Letter": {
+              "type": "ServiceProvider",
+              "inputs": {
+                "serviceBusConnection": "{{dead_letter_queue_connection}}",
+                "body": {
+                  "entity": "{{entity_id}}",
+                  "error": "@body('Extract_Records')",
+                  "timestamp": "@utcNow()"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "outputs": {}
+  },
+  "kind": "Stateful"
+}

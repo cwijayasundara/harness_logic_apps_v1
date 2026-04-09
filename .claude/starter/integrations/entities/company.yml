@@ -1,0 +1,19 @@
+id: company
+source: salesforce
+extract:
+  mode: poll
+  endpoint: /services/data/v61.0/sobjects/Account
+  pagination: nextRecordsUrl
+  watermark_field: SystemModstamp
+transform:
+  mapping: mappings/company-to-canonical.yml
+  function_profile: standard-transform
+load:
+  target: snowflake-company
+  procedure: procedures/company-merge.yml
+orchestration:
+  trigger: recurrence
+  interval: 15m
+ops:
+  dead_letter_queue: sbq-etl-dead-letter
+  replay_supported: true

@@ -1,0 +1,6 @@
+{
+  "entity": "bank-account",
+  "source_fixture": ".claude/starter/shared/fixtures/kyriba-bank-account.json",
+  "mapping": ".claude/starter/integrations/mappings/bank-account-to-canonical.yml",
+  "expected_output_schema": ".claude/starter/shared/canonical-models/bank-account.json"
+}

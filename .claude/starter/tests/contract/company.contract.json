@@ -1,0 +1,6 @@
+{
+  "entity": "company",
+  "source_fixture": ".claude/starter/shared/fixtures/salesforce-account.json",
+  "mapping": ".claude/starter/integrations/mappings/company-to-canonical.yml",
+  "expected_output_schema": ".claude/starter/shared/canonical-models/company.json"
+}

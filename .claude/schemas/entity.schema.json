@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/entity.schema.json",
+  "title": "Azure ETL Entity",
+  "type": "object",
+  "required": [
+    "id",
+    "source",
+    "extract",
+    "transform",
+    "load",
+    "orchestration",
+    "ops"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "source": {
+      "type": "string"
+    },
+    "extract": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "poll",
+            "webhook",
+            "queue",
+            "event_grid"
+          ]
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "event_type": {
+          "type": "string"
+        },
+        "pagination": {
+          "type": "string"
+        },
+        "watermark_field": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "transform": {
+      "type": "object",
+      "required": [
+        "mapping",
+        "function_profile"
+      ],
+      "properties": {
+        "mapping": {
+          "type": "string"
+        },
+        "function_profile": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "load": {
+      "type": "object",
+      "required": [
+        "target"
+      ],
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "procedure": {
+          "type": "string",
+          "description": "Reference to a procedure config under integrations/procedures/"
+        }
+      },
+      "additionalProperties": true
+    },
+    "orchestration": {
+      "type": "object",
+      "required": [
+        "trigger"
+      ],
+      "properties": {
+        "trigger": {
+          "type": "string"
+        },
+        "interval": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "ops": {
+      "type": "object",
+      "required": [
+        "replay_supported"
+      ],
+      "properties": {
+        "dead_letter_queue": {
+          "type": "string"
+        },
+        "replay_supported": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

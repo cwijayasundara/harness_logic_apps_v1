@@ -1,0 +1,16 @@
+id: bank-account
+source: kyriba
+extract:
+  mode: webhook
+  event_type: bank-account.updated
+transform:
+  mapping: mappings/bank-account-to-canonical.yml
+  function_profile: standard-transform
+load:
+  target: snowflake-bank-account
+  procedure: procedures/bank-account-merge.yml
+orchestration:
+  trigger: event_grid
+ops:
+  dead_letter_queue: sbq-etl-dead-letter
+  replay_supported: true

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/procedure.schema.json",
+  "title": "Azure ETL Stored Procedure",
+  "type": "object",
+  "required": [
+    "id",
+    "target_db",
+    "staging_table",
+    "destination_table",
+    "merge_key",
+    "columns"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "target_db": {
+      "enum": ["snowflake", "sql_server", "postgres"]
+    },
+    "staging_table": {
+      "type": "string",
+      "description": "Fully qualified staging table name (e.g., STAGING.STG_COMPANY)"
+    },
+    "destination_table": {
+      "type": "string",
+      "description": "Fully qualified destination table name (e.g., RAW.COMPANY)"
+    },
+    "merge_key": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "description": "Column(s) used for MERGE matching"
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "type"],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "description": "Target database column type (e.g., VARCHAR, TIMESTAMP_NTZ)"
+          },
+          "nullable": {
+            "type": "boolean",
+            "default": true
+          },
+          "default": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "pre_hooks": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "SQL statements to run before the merge (e.g., truncate staging)"
+    },
+    "post_hooks": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "SQL statements to run after the merge (e.g., audit logging)"
+    },
+    "soft_delete": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "column": { "type": "string" },
+        "value": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "grants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["role", "privileges"],
+        "properties": {
+          "role": { "type": "string" },
+          "privileges": {
+            "type": "string",
+            "description": "Comma-separated list of privileges (e.g., SELECT,INSERT,UPDATE)"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

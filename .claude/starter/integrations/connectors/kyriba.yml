@@ -1,0 +1,14 @@
+id: kyriba
+auth:
+  type: client_credentials
+  token_url: https://api.kyriba.example/oauth/token
+  scopes:
+    - payments.read
+extract:
+  pagination: offset-limit
+  page_size_param: limit
+resilience:
+  retry_policy: exponential-backoff
+  rate_limit_strategy: token-bucket
+samples:
+  payload: .claude/starter/shared/fixtures/kyriba-bank-account.json

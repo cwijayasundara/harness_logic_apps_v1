@@ -1,0 +1,146 @@
+{
+  "definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2019-05-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "triggers": {
+      "Every_15_Minutes": {
+        "type": "Recurrence",
+        "recurrence": {
+          "frequency": "Minute",
+          "interval": 15
+        }
+      }
+    },
+    "actions": {
+      "Initialize_Watermark": {
+        "type": "InitializeVariable",
+        "inputs": {
+          "variables": [
+            {
+              "name": "lastWatermark",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "runAfter": {}
+      },
+      "Extract_Company_Records": {
+        "type": "Http",
+        "inputs": {
+          "method": "POST",
+          "uri": "@appsetting('CompanyExtractFunctionUrl')",
+          "body": {
+            "entity": "company",
+            "watermark": "@variables('lastWatermark')"
+          },
+          "retryPolicy": {
+            "type": "exponential",
+            "count": 3,
+            "interval": "PT10S",
+            "maximumInterval": "PT1M"
+          }
+        },
+        "runAfter": {
+          "Initialize_Watermark": ["Succeeded"]
+        }
+      },
+      "Check_Extract_Status": {
+        "type": "If",
+        "expression": {
+          "and": [
+            {
+              "equals": [
+                "@outputs('Extract_Company_Records')['statusCode']",
+                200
+              ]
+            }
+          ]
+        },
+        "runAfter": {
+          "Extract_Company_Records": ["Succeeded"]
+        },
+        "actions": {
+          "Transform_To_Canonical": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@appsetting('CompanyTransformFunctionUrl')",
+              "body": "@body('Extract_Company_Records')"
+            }
+          },
+          "Check_Transform_Errors": {
+            "type": "If",
+            "expression": {
+              "and": [
+                {
+                  "greater": [
+                    "@body('Transform_To_Canonical')?['error_count']",
+                    0
+                  ]
+                }
+              ]
+            },
+            "runAfter": {
+              "Transform_To_Canonical": ["Succeeded"]
+            },
+            "actions": {
+              "Route_Transform_Errors_To_Dead_Letter": {
+                "type": "ApiConnection",
+                "inputs": {
+                  "host": {
+                    "connection": {
+                      "name": "@parameters('$connections')['servicebus']['connectionId']"
+                    }
+                  },
+                  "method": "post",
+                  "path": "/@{encodeURIComponent('sbq-etl-dead-letter')}/messages",
+                  "body": {
+                    "ContentData": "@{base64(string(body('Transform_To_Canonical')?['errors']))}"
+                  }
+                }
+              }
+            },
+            "else": {
+              "actions": {}
+            }
+          },
+          "Load_To_Snowflake": {
+            "type": "Http",
+            "inputs": {
+              "method": "POST",
+              "uri": "@appsetting('CompanyLoadFunctionUrl')",
+              "body": {
+                "records": "@body('Transform_To_Canonical')?['records']"
+              }
+            },
+            "runAfter": {
+              "Check_Transform_Errors": ["Succeeded"]
+            }
+          }
+        },
+        "else": {
+          "actions": {
+            "Route_Extract_Error_To_Dead_Letter": {
+              "type": "ApiConnection",
+              "inputs": {
+                "host": {
+                  "connection": {
+                    "name": "@parameters('$connections')['servicebus']['connectionId']"
+                  }
+                },
+                "method": "post",
+                "path": "/@{encodeURIComponent('sbq-etl-dead-letter')}/messages",
+                "body": {
+                  "ContentData": "@{base64(string(concat('{\"entity\":\"company\",\"error\":\"', body('Extract_Company_Records'), '\",\"timestamp\":\"', utcNow(), '\"}')))}"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "outputs": {}
+  },
+  "kind": "Stateful"
+}

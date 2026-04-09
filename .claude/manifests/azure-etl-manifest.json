@@ -1,0 +1,38 @@
+{
+  "name": "azure-etl-scaffold",
+  "version": "0.1.0",
+  "runtime": {
+    "logic_apps": "mixed",
+    "function_language": "python",
+    "deployment": "bicep",
+    "stored_procedures": true
+  },
+  "verification": {
+    "mode": "mock-first",
+    "golden_fixture_dir": ".claude/starter/tests/golden",
+    "contract_dir": ".claude/starter/tests/contract"
+  },
+  "domains": {
+    "sources": ["salesforce", "kyriba"],
+    "targets": ["snowflake"]
+  },
+  "entities": {
+    "company": {
+      "config": ".claude/starter/integrations/entities/company.yml",
+      "source": "salesforce",
+      "target": "snowflake-company",
+      "generated": true
+    },
+    "bank-account": {
+      "config": ".claude/starter/integrations/entities/bank-account.yml",
+      "source": "kyriba",
+      "target": "snowflake-bank-account",
+      "generated": false
+    }
+  },
+  "generation": {
+    "default_scope": "all",
+    "output_root": ".claude/starter/generated",
+    "template_root": ".claude/templates"
+  }
+}

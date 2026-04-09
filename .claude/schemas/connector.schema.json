@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/connector.schema.json",
+  "title": "Azure ETL Connector",
+  "type": "object",
+  "required": [
+    "id",
+    "auth",
+    "extract",
+    "resilience"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "auth": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "oauth2",
+            "client_credentials",
+            "api_key",
+            "signed_request"
+          ]
+        },
+        "token_url": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "extract": {
+      "type": "object",
+      "properties": {
+        "pagination": {
+          "type": "string"
+        },
+        "page_size_param": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "resilience": {
+      "type": "object",
+      "properties": {
+        "retry_policy": {
+          "type": "string"
+        },
+        "rate_limit_strategy": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "samples": {
+      "type": "object",
+      "properties": {
+        "payload": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

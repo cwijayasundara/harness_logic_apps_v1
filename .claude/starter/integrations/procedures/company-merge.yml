@@ -1,0 +1,29 @@
+id: company-merge
+target_db: snowflake
+staging_table: STAGING.STG_COMPANY
+destination_table: RAW.COMPANY
+merge_key:
+  - company_id
+columns:
+  - name: company_id
+    type: VARCHAR(50)
+    nullable: false
+  - name: company_name
+    type: VARCHAR(255)
+    nullable: false
+  - name: last_modified_at
+    type: TIMESTAMP_NTZ
+    nullable: false
+pre_hooks:
+  - "TRUNCATE TABLE IF EXISTS STAGING.STG_COMPANY"
+post_hooks:
+  - "INSERT INTO AUDIT.ETL_LOG (entity, operation, row_count, completed_at) SELECT 'company', 'merge', COUNT(*), CURRENT_TIMESTAMP() FROM RAW.COMPANY"
+soft_delete:
+  enabled: true
+  column: _etl_is_deleted
+  value: "TRUE"
+grants:
+  - role: ETL_READER
+    privileges: SELECT
+  - role: ETL_WRITER
+    privileges: SELECT,INSERT,UPDATE

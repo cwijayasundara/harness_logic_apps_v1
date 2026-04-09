@@ -1,0 +1,13 @@
+id: bank-account-to-canonical
+canonical_model: .claude/starter/shared/canonical-models/bank-account.json
+required_fields:
+  - account_id
+  - bank_name
+  - account_status
+field_mappings:
+  - source: accountId
+    target: account_id
+  - source: bankName
+    target: bank_name
+  - source: status
+    target: account_status

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Company",
+  "type": "object",
+  "required": [
+    "company_id",
+    "company_name",
+    "last_modified_at"
+  ],
+  "properties": {
+    "company_id": {
+      "type": "string"
+    },
+    "company_name": {
+      "type": "string"
+    },
+    "last_modified_at": {
+      "type": "string"
+    }
+  }
+}

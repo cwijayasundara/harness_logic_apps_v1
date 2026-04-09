@@ -1,0 +1,11 @@
+id: snowflake
+profiles:
+  - name: snowflake-company
+    destination: RAW.COMPANY
+    write_mode: merge
+  - name: snowflake-bank-account
+    destination: RAW.BANK_ACCOUNT
+    write_mode: merge
+load_contract:
+  batch_size: 1000
+  idempotency_key: source_record_id

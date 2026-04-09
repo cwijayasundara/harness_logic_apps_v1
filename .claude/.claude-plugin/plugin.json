@@ -1,0 +1,9 @@
+{
+  "name": "azure-etl-scaffold",
+  "version": "0.1.0",
+  "description": "Lean Claude Code scaffold for Azure Logic Apps and Function Apps ETL generation.",
+  "author": {
+    "name": "azure-etl-scaffold"
+  },
+  "homepage": "https://github.com/cwijayasundara/claude_harness_eng_v1"
+}

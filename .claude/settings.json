@@ -1,0 +1,43 @@
+{
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  },
+  "enabledPlugins": {
+    "context7@claude-plugins-official": true,
+    "security-guidance@claude-plugins-official": true,
+    "code-review@claude-plugins-official": true,
+    "commit-commands@claude-plugins-official": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(node:*)",
+      "Bash(az:*)",
+      "Bash(azd:*)",
+      "Bash(func:*)",
+      "Bash(curl:*)",
+      "Bash(find:*)",
+      "Bash(rg:*)",
+      "Bash(mkdir:*)",
+      "Bash(cp:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/validate-registry.js",
+            "timeout": 10000
+          },
+          {
+            "type": "command",
+            "command": "node .claude/hooks/check-generated-drift.js",
+            "timeout": 10000
+          }
+        ]
+      }
+    ]
+  }
+}
